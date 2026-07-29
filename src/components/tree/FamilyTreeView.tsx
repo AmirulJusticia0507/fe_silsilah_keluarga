@@ -4,10 +4,10 @@ import { ZoomIn, ZoomOut, Maximize2 } from 'lucide-react'
 import { formatDate } from '@/lib/utils'
 import type { TreeNode } from '@/types'
 
-const NODE_W = 170
-const NODE_H = 90
-const H_GAP  = 24
-const V_GAP  = 70
+const NODE_W = 185
+const NODE_H = 105
+const H_GAP  = 28
+const V_GAP  = 80
 
 function subtreeWidth(node: TreeNode): number {
   const children = node.children ?? []
@@ -55,11 +55,12 @@ function Edge({ parent, child }: { parent: PositionedNode; child: PositionedNode
     <path
       d={`M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2}`}
       fill="none"
-      stroke="#B8855E"
-      strokeWidth="2"
+      stroke="#8B5E3C"
+      strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
-      opacity="0.45"
+      opacity="0.35"
+      strokeDasharray="6 3"
     />
   )
 }
@@ -67,71 +68,80 @@ function Edge({ parent, child }: { parent: PositionedNode; child: PositionedNode
 function NodeBox({ pn, onClick }: { pn: PositionedNode; onClick: (n: TreeNode) => void }) {
   const { node, x, y } = pn
   const isMale = node.gender === 'L'
-  const accentColor = isMale ? '#3B82F6' : '#EC4899'
-  const bgLight = isMale ? '#EFF6FF' : '#FFF1F2'
-  const borderColor = isMale ? '#BFDBFE' : '#FBCFE8'
-  const initialsColor = isMale ? '#1D4ED8' : '#BE183D'
-  const initialsBg = isMale ? '#DBEAFE' : '#FFE4E6'
+  const accent = isMale ? '#4F46E5' : '#E11D48'
+  const bgLight = isMale ? '#EEF2FF' : '#FFF1F2'
+  const borderColor = isMale ? '#C7D2FE' : '#FBCFE8'
+  const initialsColor = isMale ? '#3730A3' : '#BE183D'
+  const initialsBg = isMale ? '#E0E7FF' : '#FFE4E6'
+  const badgeBg = isMale ? '#EEF2FF' : '#FFF1F2'
+  const badgeStroke = isMale ? '#6366F1' : '#E11D48'
 
   return (
     <g transform={`translate(${x},${y})`} onClick={() => onClick(node)} className="cursor-pointer">
-      <rect x="2" y="2" width={NODE_W} height={NODE_H} rx="10"
+      <rect x="2" y="2" width={NODE_W} height={NODE_H} rx="12"
         fill="rgba(26,18,8,0.06)" />
 
-      <rect width={NODE_W} height={NODE_H} rx="10"
+      <rect width={NODE_W} height={NODE_H} rx="12"
         fill="#FFFCF5" stroke={borderColor} strokeWidth="1.5" />
 
-      <rect x="0" y="8" width="4" height={NODE_H - 16} rx="2"
-        fill={accentColor} opacity="0.8" />
+      <rect x="0" y="8" width="5" height={NODE_H - 16} rx="2.5"
+        fill={accent} opacity="0.85" />
 
-      <circle cx="28" cy={NODE_H / 2} r="18" fill={initialsBg} stroke={accentColor} strokeWidth="1.2" />
-      <text x="28" y={NODE_H / 2 + 1} textAnchor="middle" dominantBaseline="middle"
-        fontSize="11" fontFamily="Inter, sans-serif" fontWeight="700" fill={initialsColor}>
-        {node.full_name.split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase()}
-      </text>
+      <circle cx="28" cy={NODE_H / 2} r="17" fill={initialsBg} stroke={accent} strokeWidth="1.2" />
+      {node.photo ? (
+        <image href={node.photo} x="12" y={NODE_H / 2 - 16} width="32" height="32"
+          clipPath={`url(#cp-${node.id})`} preserveAspectRatio="xMidYMid slice" />
+      ) : (
+        <text x="28" y={NODE_H / 2 + 1} textAnchor="middle" dominantBaseline="middle"
+          fontSize="11" fontFamily="Inter, sans-serif" fontWeight="700" fill={initialsColor}>
+          {node.full_name.split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase()}
+        </text>
+      )}
 
-      <text x="54" y="34" fontSize="12" fontFamily="Inter, sans-serif" fontWeight="700"
+      <text x="54" y="38" fontSize="12" fontFamily="Inter, sans-serif" fontWeight="700"
         fill="#1A1208">
-        {node.full_name.length > 14 ? node.full_name.slice(0, 13) + '…' : node.full_name}
+        {node.full_name.length > 16 ? node.full_name.slice(0, 15) + '…' : node.full_name}
       </text>
 
-      <rect x="54" y="40" width={isMale ? 52 : 64} height="15" rx="7"
-        fill={bgLight} stroke={accentColor} strokeWidth="0.8" />
-      <text x={isMale ? 80 : 86} y="50.5" textAnchor="middle" fontSize="8"
-        fontFamily="Inter, sans-serif" fontWeight="600" fill={accentColor}>
+      <rect x="54" y="44" width={isMale ? 56 : 68} height="16" rx="8"
+        fill={badgeBg} stroke={badgeStroke} strokeWidth="0.8" />
+      <text x={isMale ? 82 : 88} y="55" textAnchor="middle" fontSize="8.5"
+        fontFamily="Inter, sans-serif" fontWeight="600" fill={accent}>
         {isMale ? '♂ Laki-laki' : '♀ Perempuan'}
       </text>
 
       {node.birth_date && (
-        <text x="54" y="68" fontSize="9.5" fontFamily="Inter, sans-serif" fontWeight="500"
+        <text x="54" y="74" fontSize="9.5" fontFamily="Inter, sans-serif" fontWeight="500"
           fill="#1A120890">
-          Lahir: {new Date(node.birth_date).toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' })}
+          ⚬ {new Date(node.birth_date).toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' })}
         </text>
       )}
 
       {node.death_date && (
-        <text x="54" y="80" fontSize="9" fontFamily="Inter, sans-serif" fontWeight="500"
-          fill="#1A120850">
-          Wafat: {new Date(node.death_date).toLocaleDateString('id-ID', { year:'numeric' })}
+        <text x="54" y="86" fontSize="9" fontFamily="Inter, sans-serif" fontWeight="500"
+          fill="#DC2626">
+          ✝ {new Date(node.death_date).toLocaleDateString('id-ID', { year:'numeric' })}
         </text>
       )}
 
       {(node.spouses?.length ?? 0) > 0 && (
         <g>
-          <circle cx={NODE_W - 14} cy="14" r="10" fill="#FEF3C7" stroke="#D97706" strokeWidth="0.8" />
-          <text x={NODE_W - 14} y="14.5" textAnchor="middle" dominantBaseline="middle"
-            fontSize="9" fontFamily="Inter, sans-serif" fontWeight="700" fill="#92400E">
-            ♥{node.spouses!.length}
+          <rect x={NODE_W - 40} y="6" width="34" height="18" rx="9"
+            fill="#FEF3C7" stroke="#F59E0B" strokeWidth="0.8" />
+          <text x={NODE_W - 23} y="17.5" textAnchor="middle" fontSize="9"
+            fontFamily="Inter, sans-serif" fontWeight="700" fill="#B45309">
+            ♥ {node.spouses!.length}
           </text>
         </g>
       )}
 
       {(node.children?.length ?? 0) > 0 && (
         <g>
-          <circle cx={NODE_W - 14} cy={NODE_H - 14} r="10" fill="#ECFDF5" stroke="#059669" strokeWidth="0.8" />
-          <text x={NODE_W - 14} y={NODE_H - 13.5} textAnchor="middle" dominantBaseline="middle"
-            fontSize="9" fontFamily="Inter, sans-serif" fontWeight="700" fill="#065F46">
-            {node.children!.length}
+          <rect x={NODE_W - 40} y={NODE_H - 24} width="34" height="18" rx="9"
+            fill="#ECFDF5" stroke="#10B981" strokeWidth="0.8" />
+          <text x={NODE_W - 23} y={NODE_H - 12.5} textAnchor="middle" fontSize="9"
+            fontFamily="Inter, sans-serif" fontWeight="700" fill="#047857">
+            {node.children!.length} anak
           </text>
         </g>
       )}
@@ -272,6 +282,13 @@ export default function FamilyTreeView({ roots }: FamilyTreeViewProps) {
       <div ref={containerRef} className="overflow-auto" style={{ maxHeight: 600 }}>
         <div style={{ transformOrigin: 'top left', transform: `scale(${zoom})`, width: maxX * zoom, height: maxY * zoom }}>
           <svg width={maxX} height={maxY} xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              {allNodes.filter(pn => pn.node.photo).map(pn => (
+                <clipPath key={pn.node.id} id={`cp-${pn.node.id}`}>
+                  <circle cx="28" cy={NODE_H / 2} r="16" />
+                </clipPath>
+              ))}
+            </defs>
             {edges.map((e, i) => <Edge key={i} parent={e.parent} child={e.child} />)}
             {allNodes.map(pn => (
               <NodeBox key={pn.node.id} pn={pn} onClick={setSelected} />

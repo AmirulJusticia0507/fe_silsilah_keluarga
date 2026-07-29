@@ -4,6 +4,7 @@ import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Plus, TreePine, ArrowLeft, Pencil, UserPlus, Heart, Users } from 'lucide-react'
 import toast from 'react-hot-toast'
+import Swal from 'sweetalert2'
 import api from '@/lib/api'
 import type { Family, Person, Marriage, ParentChild } from '@/types'
 import PersonCard from '@/components/person/PersonCard'
@@ -91,7 +92,16 @@ export default function FamilyDetailPage() {
   }
 
   const handleDeletePerson = async (personId: number) => {
-    if (!confirm('Hapus anggota ini?')) return
+    const result = await Swal.fire({
+      title: 'Hapus anggota?',
+      text: 'Data anggota ini akan dihapus permanen.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Ya, hapus',
+      cancelButtonText: 'Batal',
+      confirmButtonColor: '#DC2626',
+    })
+    if (!result.isConfirmed) return
     try {
       await api.delete(`/people/${personId}`)
       toast.success('Anggota dihapus')
@@ -124,7 +134,16 @@ export default function FamilyDetailPage() {
   }
 
   const handleDeleteMarriage = async (mid: number) => {
-    if (!confirm('Hapus data pernikahan ini?')) return
+    const result = await Swal.fire({
+      title: 'Hapus pernikahan?',
+      text: 'Data pernikahan ini akan dihapus permanen.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Ya, hapus',
+      cancelButtonText: 'Batal',
+      confirmButtonColor: '#DC2626',
+    })
+    if (!result.isConfirmed) return
     try {
       await api.delete(`/marriages/${mid}`)
       toast.success('Data pernikahan dihapus')
@@ -285,8 +304,11 @@ export default function FamilyDetailPage() {
                       {r.relationship_type === 'biological' ? 'Kandung' : 'Adopsi'}
                     </span>
                   </div>
-                  <button onClick={async () => { if(confirm('Hapus relasi ini?')) { await api.delete(`/relations/${r.id}`); toast.success('Relasi dihapus'); fetchAll() }}}
-                    className="text-ink/30 hover:text-red-500 transition-colors text-xs">Hapus</button>
+                  <button onClick={async () => {
+                    const res = await Swal.fire({ title:'Hapus relasi?', text:'Relasi ini akan dihapus permanen.', icon:'warning', showCancelButton:true, confirmButtonText:'Ya, hapus', cancelButtonText:'Batal', confirmButtonColor:'#DC2626' })
+                    if (!res.isConfirmed) return
+                    await api.delete(`/relations/${r.id}`); toast.success('Relasi dihapus'); fetchAll()
+                  }} className="text-ink/30 hover:text-red-500 transition-colors text-xs">Hapus</button>
                 </div>
               ))}
             </div>

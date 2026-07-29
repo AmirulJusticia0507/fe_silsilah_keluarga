@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation'
 import { Users, Home, TreePine, LogOut, Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { useAuth } from '@/hooks/useAuth'
+import Swal from 'sweetalert2'
 import { cn, getInitials } from '@/lib/utils'
 
 const navItems = [
@@ -60,7 +61,18 @@ export default function Sidebar() {
           </div>
         </div>
         <button
-          onClick={logout}
+          onClick={async () => {
+            const result = await Swal.fire({
+              title: 'Keluar?',
+              text: 'Anda akan logout dari aplikasi.',
+              icon: 'question',
+              showCancelButton: true,
+              confirmButtonText: 'Ya, keluar',
+              cancelButtonText: 'Batal',
+              confirmButtonColor: '#DC2626',
+            })
+            if (result.isConfirmed) logout()
+          }}
           className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-ink/55 hover:text-red-600 hover:bg-red-50 transition-all duration-150"
         >
           <LogOut size={15} />

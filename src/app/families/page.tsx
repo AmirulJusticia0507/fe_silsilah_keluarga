@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Plus, Users } from 'lucide-react'
 import toast from 'react-hot-toast'
+import Swal from 'sweetalert2'
 import api from '@/lib/api'
 import type { Family } from '@/types'
 import FamilyCard from '@/components/family/FamilyCard'
@@ -45,7 +46,16 @@ export default function FamiliesPage() {
   }
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Hapus keluarga ini? Semua anggota dan relasi ikut terhapus.')) return
+    const result = await Swal.fire({
+      title: 'Hapus keluarga?',
+      text: 'Semua anggota dan relasi ikut terhapus.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Ya, hapus',
+      cancelButtonText: 'Batal',
+      confirmButtonColor: '#DC2626',
+    })
+    if (!result.isConfirmed) return
     try {
       await api.delete(`/families/${id}`)
       toast.success('Keluarga dihapus')
