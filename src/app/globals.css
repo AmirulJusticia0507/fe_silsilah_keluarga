@@ -37,7 +37,7 @@ html, body {
   }
   .btn-secondary {
     @apply bg-transparent text-wood border border-wood/40 font-body font-medium px-5 py-2.5 rounded-lg
-           hover:bg-wood/8 active:scale-95 transition-all duration-150;
+           hover:bg-wood/10 active:scale-95 transition-all duration-150;
   }
   .btn-ghost {
     @apply bg-transparent text-ink/60 font-body px-3 py-1.5 rounded-md

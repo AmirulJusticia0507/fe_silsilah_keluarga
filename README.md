@@ -16,7 +16,18 @@ Aplikasi web untuk manajemen silsilah keluarga menggunakan **Next.js 14 + TypeSc
 
 ---
 
-testing
+## Demo
+
+Gunakan akun berikut untuk mencoba aplikasi:
+
+| Field    | Value              |
+|----------|--------------------|
+| Email    | `demo@example.com` |
+| Password | `password123`      |
+
+> Backend sudah di-seed dengan data keluarga demo (10 anggota + relasi).
+
+---
 
 ## Cara Setup
 

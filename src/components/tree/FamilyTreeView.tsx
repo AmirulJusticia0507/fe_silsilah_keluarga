@@ -219,17 +219,18 @@ export default function FamilyTreeView({ roots }: FamilyTreeViewProps) {
   }
 
   const TREE_GAP = 100
-  let cursorX = 60
+  const PAD = 80
+  let cursorX = PAD
   const laid: PositionedNode[] = []
   for (const root of roots) {
     const sw = subtreeWidth(root)
-    laid.push(layoutNode(root, cursorX, 40))
+    laid.push(layoutNode(root, cursorX, PAD / 2))
     cursorX += sw + TREE_GAP
   }
 
   const allNodes = laid.flatMap(flattenLayout)
-  const maxX = Math.max(...allNodes.map(n => n.x + NODE_W)) + 60
-  const maxY = Math.max(...allNodes.map(n => n.y + NODE_H)) + 60
+  const maxX = Math.max(...allNodes.map(n => n.x + NODE_W)) + PAD
+  const maxY = Math.max(...allNodes.map(n => n.y + NODE_H)) + PAD
 
   const edges: { parent: PositionedNode; child: PositionedNode }[] = []
   function collectEdges(pn: PositionedNode) {
@@ -279,8 +280,8 @@ export default function FamilyTreeView({ roots }: FamilyTreeViewProps) {
         </div>
       </div>
 
-      <div ref={containerRef} className="overflow-auto" style={{ maxHeight: 600 }}>
-        <div style={{ transformOrigin: 'top left', transform: `scale(${zoom})`, width: maxX * zoom, height: maxY * zoom }}>
+      <div ref={containerRef} className="overflow-auto" style={{ maxHeight: 700 }}>
+        <div className="mx-auto" style={{ transformOrigin: 'top center', transform: `scale(${zoom})`, width: maxX * zoom, height: maxY * zoom }}>
           <svg width={maxX} height={maxY} xmlns="http://www.w3.org/2000/svg">
             <defs>
               {allNodes.filter(pn => pn.node.photo).map(pn => (
